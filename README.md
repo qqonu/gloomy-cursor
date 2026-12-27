@@ -1,4 +1,4 @@
-# bear cursor ʕ•ᴥ•ʔ
+# bear cursor ( O ཫ O )
 
 Gloomy bear that follows your cursor!
 

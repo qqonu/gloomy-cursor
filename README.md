@@ -6,7 +6,7 @@ Gloomy bear that follows your cursor!
 
 It's Gloomy Bear, but as a baby. Can choose with or without a diaper ♡
 
-**[Download for Mac and Windows](https://github.com/qqonu/bear-cursor/releases/latest)**
+**[Download for Mac and Windows](https://github.com/qqonu/gloomy-cursor/releases/latest)**
 
 **Mac** (macOS 14 or later): unzip it and open it. The first time, go to System Settings > Privacy & Security > Open Anyway.
 

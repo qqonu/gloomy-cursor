@@ -1,4 +1,4 @@
-// Bear Cursor for Windows: the see-through window the bear lives in, the pointer and the tray icon.
+// Gloomy Cursor for Windows: the see-through window the bear lives in, the pointer and the tray icon.
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -14,11 +14,11 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Bear Cursor")]
-[assembly: AssemblyProduct("Bear Cursor")]
+[assembly: AssemblyTitle("Gloomy Cursor")]
+[assembly: AssemblyProduct("Gloomy Cursor")]
 [assembly: AssemblyDescription("A little pink bear that follows your cursor")]
-[assembly: AssemblyVersion("1.24.0.0")]
-[assembly: AssemblyFileVersion("1.24.0.0")]
+[assembly: AssemblyVersion("1.25.0.0")]
+[assembly: AssemblyFileVersion("1.25.0.0")]
 
 static class Win {
     [StructLayout(LayoutKind.Sequential)] public struct PT { public int X, Y; }
@@ -134,7 +134,7 @@ sealed class BearApp : ApplicationContext {
 
     public BearApp(bool window) {
         home.CreateControl(); IntPtr force = home.Handle; Bear.Scale = Prefs.Scale / BearRig.Big; BearRig.Nappy = Prefs.Nappy;
-        tray.Icon = FaceIcon(32); tray.Text = "Bear Cursor"; tray.ContextMenuStrip = new ContextMenuStrip(); tray.ContextMenuStrip.Opening += (s, e) => { menu(); e.Cancel = false; }; menu(); tray.DoubleClick += (s, e) => ShowSheet(); tray.Visible = true;
+        tray.Icon = FaceIcon(32); tray.Text = "Gloomy Cursor"; tray.ContextMenuStrip = new ContextMenuStrip(); tray.ContextMenuStrip.Opening += (s, e) => { menu(); e.Cancel = false; }; menu(); tray.DoubleClick += (s, e) => ShowSheet(); tray.Visible = true;
         Rebuild();
         // The mouse is listened to apart from the drawing, so that nothing here can ever slow it down.
         new Thread(listen) { IsBackground = true, Name = "mouse" }.Start(); new Thread(beat) { IsBackground = true, Name = "frames" }.Start(); new Thread(keys) { IsBackground = true, Name = "keys", Priority = ThreadPriority.AboveNormal }.Start();
@@ -254,6 +254,7 @@ static class Program {
         bool first; using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\BearCursorShow", out first)) {
             // only one bear at a time: opening it again brings up its window
             if (!first) { show.Set(); return 0; }
+            // the folder keeps its first name, so that nobody loses their settings
             Prefs.Load(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Bear Cursor", "settings.txt")); Arrow.Restore();
             Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--watch " + Process.GetCurrentProcess().Id) { UseShellExecute = false });
             var app = new BearApp(true); ThreadPool.RegisterWaitForSingleObject(show, (s, late) => app.Call(app.ShowSheet), null, -1, false);

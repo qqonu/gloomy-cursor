@@ -148,7 +148,7 @@ sealed class Shape {
 }
 
 public sealed class BearRig : Sums {
-    public const int PINK = 0xF5B0C4, CLOTH = 0xFFFDFD, LINE = 0x773133, CREAM = 0xFFFAEE, RED = 0xE2474B;
+    public const int PINK = 0xF5B0C4, CLOTH = 0xFFFCF6, LINE = 0x773133, CREAM = 0xFFFCF6, RED = 0xE2474B;
     public static readonly int[] Pastels = { 0xF4E4CB, 0xC3E2F3, 0xFCE0E9 };
     public static int Pair = 0;
     public const double Big = 1.15, EarOut = 1.0, Slim = 4.0;

@@ -1,11 +1,11 @@
 @echo off
-rem Builds "Bear Cursor.exe" in this folder. Needs nothing: the compiler comes with Windows 10 and 11.
+rem Builds "Gloomy Cursor.exe" in this folder. Needs nothing: the compiler comes with Windows 10 and 11.
 setlocal
 cd /d "%~dp0"
 set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
 set REFS=/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll
 "%CSC%" /nologo /optimize+ /target:winexe %REFS% /out:"%TEMP%\bear-icon.exe" Rig.cs Clips.cs Controller.cs App.cs Sheet.cs || exit /b 1
 start "" /wait "%TEMP%\bear-icon.exe" --icon "%TEMP%\bear.ico"
-"%CSC%" /nologo /optimize+ /target:winexe /win32icon:"%TEMP%\bear.ico" %REFS% /out:"Bear Cursor.exe" Rig.cs Clips.cs Controller.cs App.cs Sheet.cs || exit /b 1
+"%CSC%" /nologo /optimize+ /target:winexe /win32icon:"%TEMP%\bear.ico" %REFS% /out:"Gloomy Cursor.exe" Rig.cs Clips.cs Controller.cs App.cs Sheet.cs || exit /b 1
 del "%TEMP%\bear-icon.exe" "%TEMP%\bear.ico"
-echo Ready: Bear Cursor.exe
+echo Ready: Gloomy Cursor.exe

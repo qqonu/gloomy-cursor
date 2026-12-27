@@ -30,7 +30,7 @@ sealed class SheetForm : Form {
     public double Cost; public int Painted;
 
     public SheetForm(BearApp a) {
-        app = a; Text = "Bear Cursor"; BackColor = Color.White; DoubleBuffered = true; AutoScaleMode = AutoScaleMode.None; k = (float)BearApp.Dpi; StartPosition = FormStartPosition.CenterScreen; ShowIcon = true;
+        app = a; Text = "Gloomy Cursor"; BackColor = Color.White; DoubleBuffered = true; AutoScaleMode = AutoScaleMode.None; k = (float)BearApp.Dpi; StartPosition = FormStartPosition.CenterScreen; ShowIcon = true;
         using (Bitmap b = BearApp.FaceImage(32)) Icon = Icon.FromHandle(b.GetHicon());
         Rectangle area = Screen.PrimaryScreen.WorkingArea; ClientSize = new Size((int)Math.Min(1140 * k, area.Width * 0.94), (int)Math.Min(790 * k, area.Height * 0.9)); MinimumSize = new Size((int)Math.Min(640 * k, area.Width), (int)Math.Min(600 * k, area.Height));
         for (int i = 0; i < 12; i++) poses[i] = Clips.At(order[i], 0.3); timer.Tick += (s, e) => tick(); timer.Start(); layout();

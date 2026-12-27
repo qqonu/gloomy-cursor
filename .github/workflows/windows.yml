@@ -1,0 +1,36 @@
+name: windows
+on:
+  push:
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        shell: pwsh
+        run: |
+          mkdir out | Out-Null
+          cmd /c windows\build.bat *> out\build.txt; $built = $LASTEXITCODE; Get-Content out\build.txt
+          if ($built -eq 0) {
+            $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"; cd windows
+            & $csc /nologo /optimize+ /define:TEST /target:winexe "/r:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll" /out:test.exe Rig.cs Clips.cs Controller.cs App.cs Sheet.cs test\Tests.cs *>> ..\out\build.txt; cd ..
+            $t = Start-Process windows\test.exe -ArgumentList '--test','out' -PassThru; if (-not $t.WaitForExit(90000)) { $t.Kill(); 'TEST DID NOT END' >> out\build.txt }
+            # the real one: it opens, stays open, and if it is killed its helper ends too
+            $p = Start-Process 'windows\Bear Cursor.exe' -PassThru; Start-Sleep 4; $n = @(Get-Process 'Bear Cursor' -ErrorAction SilentlyContinue).Count; "running after 4 s: $(-not $p.HasExited), copies: $n, memory MB: $([int]($p.WorkingSet64/1MB))" >> out\build.txt
+            $c0 = (Get-Process -Id $p.Id).CPU; Start-Sleep 5; "cpu seconds in 5 s: $((Get-Process -Id $p.Id).CPU - $c0)" >> out\build.txt
+            Start-Process 'windows\Bear Cursor.exe'; Start-Sleep 2; "copies after opening it again: $(@(Get-Process 'Bear Cursor' -ErrorAction SilentlyContinue).Count)" >> out\build.txt
+            Stop-Process -Id $p.Id -Force; Start-Sleep 2; "left after killing it: $(@(Get-Process 'Bear Cursor' -ErrorAction SilentlyContinue).Count)" >> out\build.txt
+            Copy-Item 'windows\Bear Cursor.exe' out\Bear-Cursor.exe
+          }
+          Get-Content out\build.txt; if (Test-Path out\log.txt) { Get-Content out\log.txt }
+      - name: Publish what came out
+        shell: pwsh
+        run: |
+          cd out; git init -q -b test-output; git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "test output of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" test-output

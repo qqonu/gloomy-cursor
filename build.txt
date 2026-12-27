@@ -1,0 +1,5 @@
+Ready: Gloomy Cursor.exe
+running after 4 s: True, copies: 2, memory MB: 50
+cpu seconds in 5 s: 1.515625
+copies after opening it again: 2
+left after killing it: 0

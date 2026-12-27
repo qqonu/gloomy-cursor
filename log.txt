@@ -1,0 +1,22 @@
+48 pictures in 172 ms
+ok   no nonsense numbers
+ok   plays Idle
+ok   plays Walk
+ok   plays Run
+ok   plays Sit
+ok   plays Loading
+ok   plays PawLeft
+ok   plays PawRight
+ok   plays PawBoth
+ok   plays Tumble
+ok   plays Draw
+ok   plays Hang
+ok   plays Carry
+ok   never jumps: at most 33.8 points between two pictures
+window paints: 100, 12.0 ms each
+ok   a real click makes it click: PawRight
+ok   a real wheel makes it hang: Hang
+ok   the arrow is hidden
+ok   nothing went wrong 
+ok   moves 46 times a second, 1.3 ms each
+ALL OK

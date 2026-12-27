@@ -17,7 +17,7 @@ enum Clip: String, CaseIterable, Identifiable {
     static let pastimes: [Clip] = [.draw]
 
     /// Which way it has to face for the picture to be the one in the reference, if it matters.
-    var face: Double? { switch self { case .loading: 40 * DEG; case .tumble: 52 * DEG; case .draw: 0; default: nil } }
+    var face: Double? { switch self { case .loading: 40 * DEG; case .tumble: 52 * DEG; case .draw: -54 * DEG; default: nil } }
 
     /// Floor distance covered by one cycle.
     var stride: Double { self == .run ? 61 : 46 }

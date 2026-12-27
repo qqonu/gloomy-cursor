@@ -17,8 +17,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Bear Cursor")]
 [assembly: AssemblyProduct("Bear Cursor")]
 [assembly: AssemblyDescription("A little pink bear that follows your cursor")]
-[assembly: AssemblyVersion("1.21.0.0")]
-[assembly: AssemblyFileVersion("1.21.0.0")]
+[assembly: AssemblyVersion("1.22.0.0")]
+[assembly: AssemblyFileVersion("1.22.0.0")]
 
 static class Win {
     [StructLayout(LayoutKind.Sequential)] public struct PT { public int X, Y; }
@@ -174,7 +174,7 @@ sealed class BearApp : ApplicationContext {
         if (bearWindow != null) { bearWindow.Close(); dotWindow.Close(); bearWindow = dotWindow = null; }
         if (Prefs.Visible) { bearWindow = new Ghost(); dotWindow = new Ghost(); bearWindow.Show(); dotWindow.Show(); last = 0; } ApplyMarker();
     }
-    public void ApplyMarker() { Bear.Close = Prefs.Marker == "none"; shownDot = 0; Arrow.Hide(Prefs.Visible && Prefs.Marker != "arrow" && !away); }
+    public void ApplyMarker() { Bear.Close = Prefs.Marker == "none"; Bear.Apart = Prefs.Marker == "dot"; shownDot = 0; Arrow.Hide(Prefs.Visible && Prefs.Marker != "arrow" && !away); }
     public void SetScale(double s) { Prefs.Scale = s; Bear.Scale = s / BearRig.Big; }
 
     void frame() {

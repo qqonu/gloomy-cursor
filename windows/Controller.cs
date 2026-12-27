@@ -45,6 +45,16 @@ public sealed class BearController : Sums {
     /// With nothing drawn at the pointer it keeps closer, right by its paws.
     public bool Close;
     double reach { get { return (Close ? 42 : Moves.Reach) * scale; } }
+    /// With a dot at the pointer it leaves room for it: whichever way it looks, the dot stays just outside its outline.
+    public bool Apart; V2 room; double lunge;
+    static readonly double[] clear = { 13, 17, 19, 19, 18, 18, 22, 48, 64, 88, 110, 115, 108 };      // every 15 degrees, from facing us to its back
+    void makeRoom(double dt) {
+        double a = Math.Abs(Wrap(yaw)) / (15 * DEG); int i = Math.Min((int)a, 11); double s = Mix(clear[i], clear[i + 1], a - i) * scale + 4.5 - 8.2 * scale;
+        room = Mix(room, new V2(Sin(yaw), -Cos(yaw)) * (Apart ? Math.Max(s, 0) : 0), 1 - Exp(-dt / 0.06));
+        // a click is a quick pounce on it, unless that would put its head over it
+        double hit = clicking ? Smooth(0.12, Moves.HitAt - 0.04, time) * (1 - Smooth(0.6, 0.9, time)) * Smooth(-0.15, 0.15, Cos(yaw)) : 0;
+        lunge += (0.7 * hit - lunge) * (1 - Exp(-dt / 0.02));
+    }
     static V2 dir(double y) { return new V2(Sin(y), Cos(y)); }
     V2 floorPoint(V2 s) { return new V2(s.X, -s.Y / Sin(elev) + 9 * scale / Math.Tan(elev)); }
     V2 screenPoint(V2 f) { return new V2(f.X, -f.Y * Sin(elev)); }
@@ -77,7 +87,7 @@ public sealed class BearController : Sums {
     void letGo() { if (hanging) { hanging = false; play(Clip.Idle, 0.42); } }
     /// Where its feet are on screen and how far the picture is turned around them.
     public V2 Place(out double angle) {
-        V2 floor = screenPoint(pos); angle = 0; if (up <= 0) return floor;
+        V2 floor = screenPoint(pos) - room * (1 - lunge); angle = 0; if (up <= 0) return floor;
         double a = sway * Sin(beat) * up, h = Moves.HoldY * Cos(elev) * scale + dip * up * scale; angle = a; return Mix(floor, lastTarget + new V2(Sin(a), -Cos(a)) * h, up);
     }
     void updateHang(double dt) {
@@ -122,7 +132,7 @@ public sealed class BearController : Sums {
         if (demoDrag && now > demoUntil) Drop();
         int n = Math.Max(1, (int)Math.Ceiling(dt / 0.005)); for (int i = 1; i <= n; i++) move(dt / n, Mix(before, target, (double)i / n));
         V2 step = pos - old; double v = new V2(step.X, step.Y * 0.62).Len / dt / scale; speed += (v - speed) * (1 - Exp(-dt / 0.05));
-        along += (step.Dot(dir(yaw)) / dt / scale - along) * (1 - Exp(-dt / 0.05)); weigh(step / dt / scale, dt); updateHang(dt); choose(dt); advance(dt);
+        along += (step.Dot(dir(yaw)) / dt / scale - along) * (1 - Exp(-dt / 0.05)); weigh(step / dt / scale, dt); updateHang(dt); choose(dt); advance(dt); makeRoom(dt);
     }
     void weigh(V2 v, double dt) { int n = Math.Max(1, (int)Math.Ceiling(dt / 0.004)); double h = dt / n; for (int i = 0; i < n; i++) { massVel += ((v - mass) * 300 - massVel * 19) * h; mass += massVel * h; } }
     static double soft(double x, double most) { return most * Math.Tanh(x / most); }

@@ -257,10 +257,10 @@ public sealed class BearRig : Sums {
 
     // MARK: what goes over what
     sealed class Order {
-        public bool chestOver = true, headOver = true, muzzleOver = true, tailOver = false, propsOver = true;
+        public bool chestOver = true, bagOver = false, muzzleOver = true, tailOver = false, propsOver = true;
         public bool[] limbOver = { true, true, true, true }, raised = { false, false }, reach = { false, false }, earBehind = { false, false }, eye = { true, true };
         public int[] limbs = { 0, 1, 2, 3 };
-        public string Key { get { return string.Concat(new[] { chestOver, headOver, muzzleOver, tailOver, propsOver }.Concat(limbOver).Concat(raised).Concat(reach).Concat(earBehind).Concat(eye).Select(b => b ? '1' : '0')) + string.Join("", limbs); } }
+        public string Key { get { return string.Concat(new[] { chestOver, bagOver, muzzleOver, tailOver, propsOver }.Concat(limbOver).Concat(raised).Concat(reach).Concat(earBehind).Concat(eye).Select(b => b ? '1' : '0')) + string.Join("", limbs); } }
     }
     sealed class Layer { public Order O; public double There; public string Key; }
     readonly List<Layer> layers = new List<Layer>(); double seenYaw = 0;
@@ -365,7 +365,8 @@ public sealed class BearRig : Sums {
         // What is over what. Each choice has to change clearly before it is taken back, so nothing flickers.
         Order last = layers.Count > 0 ? layers[layers.Count - 1].O : null, o = new Order(); double room = 0;
         Func<Func<Order, bool>, bool?> was = f => last == null ? (bool?)null : f(last);
-        o.headOver = true;     // always the head over the body, from behind too: the other way round it looks hunchbacked
+        // the head is always over the body, or it looks hunchbacked; but from behind the nappy, nearer to us, is over the head
+        o.bagOver = clothed && over(depth(bc) - depth(hc) - 16 * Smooth(-0.5, -0.1, facing) - 2, 4, was(x => x.bagOver));
         o.chestOver = over((bM * new V3(0, 0, 1)).Dot(view) + 0.2, 0.06, was(x => x.chestOver));
         o.muzzleOver = over(facing - 0.3, 0.04, was(x => x.muzzleOver));
         double tailV = (bM * tailAt.Unit).Dot(view) + 0.1; o.tailOver = over(tailV, 0.05, was(x => x.tailOver));
@@ -445,15 +446,19 @@ public sealed class BearRig : Sums {
             if (!tailUp(od)) whole(tail, PINK);
             foreach (int i in od.limbs) if (!od.limbOver[i] || clothed && i > 1 || i < 2 && tucked) limb(od, i, i < 2 ? 0.97 * Smooth(0.6, 0.48, p[Pose.SHOULDER]) : 0, none, none);   // hanging, only the paws peep out
         };
-        Action<Order> torso = od => {
-            whole(body, PINK);
-            if (clothed) { if (!od.chestOver) whole(chest, PINK); whole(white, CLOTH); if (od.chestOver) whole(chest, PINK); }
+        Action<int, Order, List<Shape>> lay = (i, od, laid) => {
+            if (clothed && i > 1) { whole(limbs[i].forms[1], PINK); laid.Add(limbs[i].forms[1]); }
+            else { limb(od, i, clothed ? 0.12 : 0, clothed ? (od.chestOver ? new List<Shape> { chest } : none) : new List<Shape> { body }, laid); laid.AddRange(limbs[i].forms); }
+        };
+        Action<Order> clothes = od => {
+            bool front = od.chestOver && !od.bagOver;
+            if (clothed) { if (!front && !od.bagOver) whole(chest, PINK); whole(white, CLOTH); if (front) whole(chest, PINK); }
             if (tailUp(od)) whole(tail, PINK);
+        };
+        Action<Order> torso = od => {
+            whole(body, PINK); if (!od.bagOver) clothes(od);
             var laid = new List<Shape>();
-            foreach (int i in od.limbs) if (od.limbOver[i] && !(i < 2 && tucked)) {
-                if (clothed && i > 1) { whole(limbs[i].forms[1], PINK); laid.Add(limbs[i].forms[1]); }
-                else { limb(od, i, clothed ? 0.12 : 0, clothed ? (od.chestOver ? new List<Shape> { chest } : none) : new List<Shape> { body }, laid); laid.AddRange(limbs[i].forms); }
-            }
+            foreach (int i in od.limbs) if (od.limbOver[i] && !(i < 2 && tucked) && !(od.bagOver && i > 1)) lay(i, od, laid);
         };
         Action props = () => { fade = Clamp(p[Pose.BLOCKS], 0, 1); if (fade > 0.99) fade = 1; foreach (var t in things) { whole(t.form, t.color); t.extra(); } fade = 1; };
         Action<Order> figure = od => {
@@ -461,9 +466,10 @@ public sealed class BearRig : Sums {
             if (p[Pose.CRAYON] > 0.01 && p[Pose.SCRIBBLE] > 0.004) line(Moves.Trail(p[Pose.SCRIBBLE]).Select(v => pt(W(v))).ToList(), 2, RED, p[Pose.CRAYON]);
             if (HeadOnly) { face(od); return; }
             if (things.Count > 0 && !od.propsOver) props();
-            if (od.headOver) { trunk(od); torso(od); face(od); } else { trunk(od); face(od); torso(od); }
+            trunk(od); torso(od); face(od);
+            if (od.bagOver) { clothes(od); var laid = new List<Shape>(); foreach (int i in od.limbs) if (i > 1 && od.limbOver[i]) lay(i, od, laid); }
             Action<int> arm = i => { double? u = comesOut(i); if (u != null) limb(od, i, u.Value, u > 0 ? new List<Shape> { body, head } : new List<Shape> { body }, none); };
-            if (od.headOver) foreach (int i in od.limbs) if (i < 2 && od.raised[i] && !tucked) arm(i);
+            foreach (int i in od.limbs) if (i < 2 && od.raised[i] && !tucked) arm(i);
             if (things.Count > 0 && od.propsOver) {
                 props();
                 foreach (int i in od.limbs) if (i < 2 && od.reach[i]) {

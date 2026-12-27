@@ -13,6 +13,9 @@ using System.Windows.Forms;
 static class Tests {
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern void mouse_event(int f, int x, int y, int d, IntPtr e);
+    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr w);
+    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr w, IntPtr dc);
+    [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr to, int x, int y, int w, int h, IntPtr from, int fx, int fy, int how);
     static StreamWriter log; static int bad;
     static void check(bool ok, string what) { log.WriteLine((ok ? "ok   " : "FAIL ") + what); if (!ok) bad++; log.Flush(); }
 
@@ -43,7 +46,7 @@ static class Tests {
         go(1.5, t => o + new V2(120 * Math.Sin(t * 22), 0)); go(4, t => o); b.SetLoading(true, 0); go(4, t => o); b.SetLoading(false, 0); go(32, t => o);
         check(sane, "no nonsense numbers"); foreach (Clip c in Enum.GetValues(typeof(Clip))) check(seen.Contains(c), "plays " + c); check(most < 60, "never jumps: at most " + most.ToString("0.0") + " points between two pictures");
     }
-    static void shoot(string file) { Rectangle r = Screen.PrimaryScreen.Bounds; using (var b = new Bitmap(r.Width, r.Height)) { using (Graphics g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, Point.Empty, r.Size, CopyPixelOperation.SourceCopy | CopyPixelOperation.CaptureBlt); b.Save(file, ImageFormat.Png); } }
+    static void shoot(string file) { Rectangle r = Screen.PrimaryScreen.Bounds; using (var b = new Bitmap(r.Width, r.Height)) { using (Graphics g = Graphics.FromImage(b)) { IntPtr to = g.GetHdc(), from = GetDC(IntPtr.Zero); BitBlt(to, 0, 0, r.Width, r.Height, from, r.X, r.Y, 0x40CC0020); ReleaseDC(IntPtr.Zero, from); g.ReleaseHdc(to); } b.Save(file, ImageFormat.Png); } }
     /// The app as it is, with a pointer that moves by itself.
     static void live(string dir) {
         var app = new BearApp(true); Exception wrong = null; int frames = 0; double cost = 0, took = 0; Application.ThreadException += (s, e) => { wrong = e.Exception; app.Quit(); };

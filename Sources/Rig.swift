@@ -409,7 +409,7 @@ final class BearRig {
         let last = layers.last?.order
         func over(_ v: Double, _ slack: Double, _ was: Bool?) -> Bool { was == nil ? v > 0 : v > (was! ? -slack : slack) }
         var o = Order(), room = 0.0
-        o.headOver = headOnly || over(depth(hc) - depth(bc) + 16 * smooth(-0.5, -0.1, facing) + 2, 4, last?.headOver)
+        o.headOver = true      // always the head over the body, from behind too: the other way round it looks hunchbacked
         o.chestOver = over(simd_dot(bM * V3(0, 0, 1), view) + 0.2, 0.06, last?.chestOver)
         o.muzzleOver = over(facing - 0.3, 0.04, last?.muzzleOver)
         o.tailOver = over(simd_dot(bM * simd_normalize(p.tailAt), view) + 0.1, 0.05, last?.tailOver)

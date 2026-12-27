@@ -119,7 +119,7 @@ struct SheetView: View {
     private var clothes: some View {
         VStack(alignment: .leading, spacing: 9) {
             Text(say("Ropita", "Clothes"))
-            HStack(spacing: 9) { wear(.none, say("Sin nada", "Nothing")); wear(.nappy, say("Con pañal", "Nappy")) }
+            HStack(spacing: 9) { wear(.none, say("Sin nada", "Nothing")); wear(.nappy, say("Con pañal", "Diaper")) }
         }
     }
     private var size: some View {

@@ -68,7 +68,7 @@ func rgb(_ h: Int, _ a: Double = 1) -> CGColor {
 }
 
 enum Ink {
-    static let pink = rgb(0xF5B0C4), cloth = rgb(0xFFFDFD), line = rgb(0x773133), cream = rgb(0xFFFAEE)
+    static let pink = rgb(0xF5B0C4), cloth = rgb(0xFFFCF6), line = rgb(0x773133), cream = rgb(0xFFFCF6)
 }
 
 /// A convex solid. Only its support function matters: that is enough to get an exact silhouette.

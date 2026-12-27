@@ -266,7 +266,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let g = NSGraphicsContext.current?.cgContext else { return false }
             drawFace(g, CGRect(x: 0, y: 0, width: 20, height: 20)); return true
         }
-        status.button?.image = i; status.button?.toolTip = "Bear Cursor"
+        status.button?.image = i; status.button?.toolTip = "Gloomy Cursor"
         let m = NSMenu(); m.delegate = self; status.menu = m
     }
 
@@ -303,7 +303,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if sheet?.isVisible != true { sheet = nil }   // fresh values, and nothing kept alive while closed
         if sheet == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1140, height: 790), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-            w.title = "Bear Cursor"; w.titlebarAppearsTransparent = true; w.backgroundColor = .white; w.isReleasedWhenClosed = false; w.contentMinSize = NSSize(width: 620, height: 730)
+            w.title = "Gloomy Cursor"; w.titlebarAppearsTransparent = true; w.backgroundColor = .white; w.isReleasedWhenClosed = false; w.contentMinSize = NSSize(width: 620, height: 730)
             w.appearance = NSAppearance(named: .aqua)
             w.contentView = NSHostingView(rootView: SheetView(knobs: knobs, perform: { [weak self] in self?.bear.perform($0) }, press: { [weak self] in self?.bear.press($0) }))
             w.center(); sheet = w

@@ -1,8 +1,8 @@
-# bear cursor ( O ཫ O )
+# gloomy cursor ( O ཫ O )
 
 Gloomy bear that follows your cursor!
 
-![bear cursor](docs/demo.gif)
+![gloomy cursor](docs/demo.gif)
 
 It's Gloomy Bear, but as a baby. Can choose with or without a diaper ♡
 

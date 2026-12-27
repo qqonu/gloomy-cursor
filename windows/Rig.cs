@@ -116,16 +116,16 @@ sealed class Solid {
 }
 
 /// An outline seen on the picture.
-sealed class Form {
+sealed class Shape {
     public Solid Solid; public V2[] Pts; public PointF[] F; public double X0 = 1e9, Y0 = 1e9, X1 = -1e9, Y1 = -1e9;
-    public Form(Solid s, V2[] p) {
+    public Shape(Solid s, V2[] p) {
         Solid = s; Pts = p; F = new PointF[p.Length];
         for (int i = 0; i < p.Length; i++) { V2 q = p[i]; F[i] = new PointF((float)q.X, (float)q.Y); X0 = Math.Min(X0, q.X); X1 = Math.Max(X1, q.X); Y0 = Math.Min(Y0, q.Y); Y1 = Math.Max(Y1, q.Y); }
     }
     public double MidX { get { return (X0 + X1) / 2; } }
     public double MidY { get { return (Y0 + Y1) / 2; } }
     public bool Box(V2 q, double more) { return q.X >= X0 - more && q.X < X1 + more && q.Y >= Y0 - more && q.Y < Y1 + more; }
-    public bool Meets(Form o) { return X0 < o.X1 && o.X0 < X1 && Y0 < o.Y1 && o.Y0 < Y1; }
+    public bool Meets(Shape o) { return X0 < o.X1 && o.X0 < X1 && Y0 < o.Y1 && o.Y0 < Y1; }
     public bool Has(V2 q) {
         if (!Box(q, 0)) return false;
         int turns = 0;
@@ -161,10 +161,10 @@ public sealed class BearRig : Sums {
 
     V2 pt(V3 p) { return new V2(p.X, p.Y * C - p.Z * S); }
     double depth(V3 p) { return p.Z * C + p.Y * S; }
-    Form form(Solid s) { var p = new V2[ring.Length]; for (int i = 0; i < p.Length; i++) { V2 k = ring[i]; p[i] = pt(s.Support(new V3(k.X, k.Y * C, -k.Y * S))); } return new Form(s, p); }
+    Shape form(Solid s) { var p = new V2[ring.Length]; for (int i = 0; i < p.Length; i++) { V2 k = ring[i]; p[i] = pt(s.Support(new V3(k.X, k.Y * C, -k.Y * S))); } return new Shape(s, p); }
 
     /// How near the surface of a form is at a point of the picture, if it is there at all.
-    double? top(Form f, V2 q) {
+    double? top(Shape f, V2 q) {
         if (!f.Box(q, 0)) return null;
         Solid s = f.Solid;
         if (s.Kind == Solid.K.Blob) return front(s.C, s.R, s.S, s.P, q);
@@ -207,23 +207,23 @@ public sealed class BearRig : Sums {
 
     // MARK: ink
     Color col(int h, double a) { return Color.FromArgb((int)Math.Round(255 * Clamp(a * fade, 0, 1)), h >> 16 & 255, h >> 8 & 255, h & 255); }
-    void stroke(Form f, double w, int c) { using (var p = new Pen(col(c, 1), (float)w) { LineJoin = LineJoin.Round }) g.DrawPolygon(p, f.F); }
-    void fill(Form f, int c) { using (var b = new SolidBrush(col(c, 1))) g.FillPolygon(b, f.F); }
+    void stroke(Shape f, double w, int c) { using (var p = new Pen(col(c, 1), (float)w) { LineJoin = LineJoin.Round }) g.DrawPolygon(p, f.F); }
+    void fill(Shape f, int c) { using (var b = new SolidBrush(col(c, 1))) g.FillPolygon(b, f.F); }
     void line(IList<V2> p, double w, int c, double a) {
         if (p.Count < 2) return;
         using (var n = new Pen(col(c, a), (float)w) { LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round }) g.DrawLines(n, p.Select(q => new PointF((float)q.X, (float)q.Y)).ToArray());
     }
-    void whole(Form f, int c) { stroke(f, lineW * 2, LINE); fill(f, c); }
-    void whole(List<Form> f, int c) { foreach (var q in f) stroke(q, lineW * 2, LINE); foreach (var q in f) fill(q, c); }
+    void whole(Shape f, int c) { stroke(f, lineW * 2, LINE); fill(f, c); }
+    void whole(List<Shape> f, int c) { foreach (var q in f) stroke(q, lineW * 2, LINE); foreach (var q in f) fill(q, c); }
 
     /// A part whose outline opens somewhere: `width` tells how much of the line there is at each point of the rim.
-    void open(List<Form> fs, int c, Func<V2, double> width) {
+    void open(List<Shape> fs, int c, Func<V2, double> width) {
         if (fs.Count == 1) { if (!rimOf(fs[0], width, c)) whole(fs[0], c); return; }
         // two shapes that are one: neither has a line inside the other
         foreach (var f in fs) { var me = f; if (!rimOf(f, q => fs.Any(o => o != me && o.Has(q)) ? 0 : width(q), -1)) stroke(f, lineW * 2, LINE); }
         foreach (var f in fs) fill(f, c);
     }
-    bool rimOf(Form f, Func<V2, double> width, int c) {
+    bool rimOf(Shape f, Func<V2, double> width, int c) {
         // evenly spaced points, so that the line thins out evenly too
         var p = new List<V2>(); const double step = 1.5;
         for (int i = 0; i < f.Pts.Length; i++) {
@@ -264,8 +264,8 @@ public sealed class BearRig : Sums {
     }
     sealed class Layer { public Order O; public double There; public string Key; }
     readonly List<Layer> layers = new List<Layer>(); double seenYaw = 0;
-    sealed class LimbForm { public V3 root, end, tip; public double r0, r1; public List<Form> forms; }
-    sealed class Thing { public Form form; public V3 at; public int color; public Action extra; }
+    sealed class LimbForm { public V3 root, end, tip; public double r0, r1; public List<Shape> forms; }
+    sealed class Thing { public Shape form; public V3 at; public int color; public Action extra; }
     static bool over(double v, double slack, bool? was) { return was == null ? v > 0 : v > (was.Value ? -slack : slack); }
 
     /// One drawing and how much of it goes into the picture.
@@ -290,14 +290,14 @@ public sealed class BearRig : Sums {
         p.Add(Pose.BODY, bodyM * new V3(0, slim, 0) * -1); p[Pose.BODYR + 1] -= slim;
         V3 bodyAt = p.V(Pose.BODY), bodyR = p.V(Pose.BODYR), bc = W(bodyAt), swayT = p.V(Pose.SWAYT), tailAt = p.V(Pose.TAILAT);
         Func<V3, V3> B = v => W(bodyAt + bodyM * v);
-        Form body = form(Solid.Blob(bc, bM, bodyR, 2.25)), tail = form(Solid.Blob(B(new V3(p[Pose.TAIL] * 5, 0, 0) + tailAt * bodyR) + R * swayT, One, new V3(5.6, 5.6, 5.6), 2));
+        Shape body = form(Solid.Blob(bc, bM, bodyR, 2.25)), tail = form(Solid.Blob(B(new V3(p[Pose.TAIL] * 5, 0, 0) + tailAt * bodyR) + R * swayT, One, new V3(5.6, 5.6, 5.6), 2));
 
         // the nappy: a soft bag round the back of the trunk, low on the hips
         bool clothed = !HeadOnly && (Wears ?? Nappy); double facingBody = (R * new V3(0, 0, 1)).Dot(view), hang = Smooth(0.6, 0.48, p[Pose.SHOULDER]);
         V3 bag = new V3(bodyR.X * Mix(1.17, 1.24, hang), bodyR.Y * Mix(1.12, 1.24, hang), bodyR.Z * 1.13); double waist = bodyR.Z * Mix(-0.16, -0.1, hang);
         V3 bagC = B(new V3(0, 0, -bodyR.Z * 0.05)) + R * swayT * 0.45;
-        Form cloth = clothed ? form(Solid.Cut(bagC, bM, bag, 2.25, waist, -1)) : null, chest = clothed ? form(Solid.Cut(bc, bM, bodyR, 2.25, waist, 1)) : body;
-        var white = new List<Form>();
+        Shape cloth = clothed ? form(Solid.Cut(bagC, bM, bag, 2.25, waist, -1)) : null, chest = clothed ? form(Solid.Cut(bc, bM, bodyR, 2.25, waist, 1)) : body;
+        var white = new List<Shape>();
         if (clothed) {
             double z0 = waist - 3.4, k = Pow(Math.Max(1 - Pow(Math.Abs(z0 / bag.Z), 2.25), 0), 1 / 2.25); white.Add(cloth);
             white.Add(form(Solid.Blob(bagC + bM * new V3(0, 0, z0), bM, new V3(bag.X * k + 1.8, bag.Y * k + 1.8, 5.4), 2.4)));
@@ -312,7 +312,7 @@ public sealed class BearRig : Sums {
         M3 hM = RotX(-Elev * 0.62) * R * RotY(p[Pose.HYAW] * (1 - 0.7 * Math.Abs(Sin(2 * yaw))) + turned) * RotX(p[Pose.HPITCH]) * RotZ(p[Pose.HROLL]);
         V3 hr = new V3(41.2, 31.6, 34) * K; const double hp = 2.25;
         Func<V3, V3> H = v => hc + hM * (v * K);
-        Form head = form(Solid.Blob(hc, hM, hr, hp)); V3 fwd = hM * new V3(0, 0, 1); double facing = fwd.Dot(view);
+        Shape head = form(Solid.Blob(hc, hM, hr, hp)); V3 fwd = hM * new V3(0, 0, 1); double facing = fwd.Dot(view);
         // from behind at three quarters the head would swallow the near ear: it always shows as much of it as from straight behind
         Func<V3, double, V3> show = (c, side) => {
             double w = Smooth(0.05, -0.3, facing) * (1 - Smooth(0.74, 0.95, (hM * new V3(side, 0, 0)).Dot(view))); if (w <= 0) return c;
@@ -323,25 +323,25 @@ public sealed class BearRig : Sums {
             }
             double more = Math.Max(0, edge + EarOut * K - l) * w; return c + new V3(dx / l * more, dy / l * more * C, -dy / l * more * S);
         };
-        var ears = new Form[2]; var earAt = new V3[2];
+        var ears = new Shape[2]; var earAt = new V3[2];
         for (int i = 0; i < 2; i++) {
             double side = i == 0 ? 1 : -1, e = p[i == 0 ? Pose.EARL : Pose.EARR], toUs = (hM * new V3(side, 0, 0)).Dot(view), apart = 10 * Smooth(0.6, 0.95, -toUs), upw = Smooth(0.6, 0.95, toUs);
             V3 c = show(H(new V3((30.5 + e * 3) * side, 27 + 4 * upw - Math.Abs(e) * 5, -13 - 3 * upw + apart)) + R * p.V(i == 0 ? Pose.SWAYL : Pose.SWAYR), side);
             earAt[i] = c; ears[i] = form(Solid.Blob(c, hM, new V3(11.2, 11.2 * (1 - Math.Abs(e) * 0.12), 11) * K, 2));
         }
         double snub = -7.5 * Sin(2 * Math.Atan2(fwd.X, Math.Max(facing, 0)));
-        Form muzzle = form(Solid.Blob(H(new V3(snub, -11, 35.5)), hM, new V3(16.2, 10.6, 10.8) * K, 2.25)), nose = form(Solid.Blob(H(new V3(snub, -5.2, 44.8)), hM, new V3(3.7, 2.1, 2.2) * K, 2));
+        Shape muzzle = form(Solid.Blob(H(new V3(snub, -11, 35.5)), hM, new V3(16.2, 10.6, 10.8) * K, 2.25)), nose = form(Solid.Blob(H(new V3(snub, -5.2, 44.8)), hM, new V3(3.7, 2.1, 2.2) * K, 2));
 
         // limbs. A cub's arms are short: whatever a gesture asks for, they never stretch.
         var limbs = new LimbForm[4]; double pawR = p[Pose.PAWR], footR = p[Pose.FOOTR];
         for (int i = 0; i < 2; i++) {
             V3 sh = B(new V3(i == 0 ? 15 : -15, slim - 3, bodyR.Z * p[Pose.SHOULDER])), far = W(p.V(i == 0 ? Pose.FL : Pose.FR)) - sh; double l = far.Len;
             V3 f = sh + far * (l > Moves.Arm - 3 ? (Moves.Arm - 3 * Exp(-(l - Moves.Arm + 3) / 3)) / l : 1);
-            limbs[i] = new LimbForm { root = sh, end = f, tip = f, r0 = Math.Min(8.6, pawR), r1 = pawR, forms = new List<Form> { form(Solid.Limb(sh, Math.Min(8.6, pawR), f, pawR)) } };
+            limbs[i] = new LimbForm { root = sh, end = f, tip = f, r0 = Math.Min(8.6, pawR), r1 = pawR, forms = new List<Shape> { form(Solid.Limb(sh, Math.Min(8.6, pawR), f, pawR)) } };
         }
         for (int i = 2; i < 4; i++) {
             V3 foot = p.V(i == 2 ? Pose.BL : Pose.BR), hip = B(new V3(i == 2 ? 11.5 : -11.5, slim - 4, -bodyR.Z * 0.34)), f = W(foot), t = W(foot + p.V(i == 2 ? Pose.TOEL : Pose.TOER)), start = clothed ? Mix(hip, f, 0.45) : hip; double r = clothed ? footR - 0.15 : 9.8;
-            limbs[i] = new LimbForm { root = start, end = f, tip = t, r0 = r, r1 = footR, forms = new List<Form> { form(Solid.Limb(start, r, f, footR - 0.15)), form(Solid.Limb(f, footR, t, footR * 0.94)) } };
+            limbs[i] = new LimbForm { root = start, end = f, tip = t, r0 = r, r1 = footR, forms = new List<Shape> { form(Solid.Limb(start, r, f, footR - 0.15)), form(Solid.Limb(f, footR, t, footR * 0.94)) } };
         }
         Func<int, V2, double?> near = (i, q) => { double? best = null; foreach (var f in limbs[i].forms) { double? z = top(f, q); if (z != null && (best == null || z > best)) best = z; } return best; };
         Func<V2, double?> trunkAt = q => { double? a = top(body, q), b = cloth == null ? null : top(cloth, q); return a == null ? b : b == null ? a : Math.Max(a.Value, b.Value); };
@@ -403,9 +403,9 @@ public sealed class BearRig : Sums {
         if (things.Count > 0) o.propsOver = over(depth(things[0].at) - depth(bc), 4, was(x => x.propsOver));
 
         // MARK: the parts
-        var none = new List<Form>();
-        Action<Order, int, double, List<Form>, List<Form>> limb = (od, i, u, skin, laid) => {
-            LimbForm l = limbs[i]; V2 a = pt(Mix(l.root, l.end, u)), e = pt(l.end), t = pt(l.tip); var path = u > 0 ? new List<Form> { form(Solid.Limb(Mix(l.root, l.end, u), Mix(l.r0, l.r1, u), l.end, l.r1)) } : l.forms;
+        var none = new List<Shape>();
+        Action<Order, int, double, List<Shape>, List<Shape>> limb = (od, i, u, skin, laid) => {
+            LimbForm l = limbs[i]; V2 a = pt(Mix(l.root, l.end, u)), e = pt(l.end), t = pt(l.tip); var path = u > 0 ? new List<Shape> { form(Solid.Limb(Mix(l.root, l.end, u), Mix(l.r0, l.r1, u), l.end, l.r1)) } : l.forms;
             V2 far = (t - a).Len > (e - a).Len ? t : e; double lng = (far - a).Len, k = Smooth(0.35 * l.r1, 1.2 * l.r1, lng), cr = p[Pose.CRAYON];
             if (i == 1 && cr > 0.01) { V3 q = l.end, c1 = q + R * Moves.Tip, c2 = q + (R * new V3(-9, 9, 4)) * cr; whole(form(Solid.Limb(c2, 4 * cr, c1, 0.6 + 2 * cr)), RED); }
             if (skin.Count == 0 || k == 0) { whole(path, PINK); return; }
@@ -435,7 +435,7 @@ public sealed class BearRig : Sums {
             whole(head, PINK);
             for (int i = 0; i < 2; i++) if (!od.earBehind[i]) {
                 V2 m = pt(earAt[i]), z = pt(H(new V3(0, 8, 0))), up = (m - z) / Math.Max((m - z).Len, 1e-6);
-                open(new List<Form> { ears[i] }, PINK, q => { if (!head.Has(q)) return 1; double d = head.Pts.Min(x => (x - q).Len), r = Math.Max((q - m).Len, 1e-6), a = (q - m).Dot(up) / r; return d < 3 * K || a > -0.35 ? 1 : 0; });
+                open(new List<Shape> { ears[i] }, PINK, q => { if (!head.Has(q)) return 1; double d = head.Pts.Min(x => (x - q).Len), r = Math.Max((q - m).Len, 1e-6), a = (q - m).Dot(up) / r; return d < 3 * K || a > -0.35 ? 1 : 0; });
             }
             eyes(p[Pose.OPEN], hc, hM, hr, hp, head, od.eye, room, K);
             if (muzzleOver) snout();
@@ -449,10 +449,10 @@ public sealed class BearRig : Sums {
             whole(body, PINK);
             if (clothed) { if (!od.chestOver) whole(chest, PINK); whole(white, CLOTH); if (od.chestOver) whole(chest, PINK); }
             if (tailUp(od)) whole(tail, PINK);
-            var laid = new List<Form>();
+            var laid = new List<Shape>();
             foreach (int i in od.limbs) if (od.limbOver[i] && !(i < 2 && tucked)) {
                 if (clothed && i > 1) { whole(limbs[i].forms[1], PINK); laid.Add(limbs[i].forms[1]); }
-                else { limb(od, i, clothed ? 0.12 : 0, clothed ? (od.chestOver ? new List<Form> { chest } : none) : new List<Form> { body }, laid); laid.AddRange(limbs[i].forms); }
+                else { limb(od, i, clothed ? 0.12 : 0, clothed ? (od.chestOver ? new List<Shape> { chest } : none) : new List<Shape> { body }, laid); laid.AddRange(limbs[i].forms); }
             }
         };
         Action props = () => { fade = Clamp(p[Pose.BLOCKS], 0, 1); if (fade > 0.99) fade = 1; foreach (var t in things) { whole(t.form, t.color); t.extra(); } fade = 1; };
@@ -462,7 +462,7 @@ public sealed class BearRig : Sums {
             if (HeadOnly) { face(od); return; }
             if (things.Count > 0 && !od.propsOver) props();
             if (od.headOver) { trunk(od); torso(od); face(od); } else { trunk(od); face(od); torso(od); }
-            Action<int> arm = i => { double? u = comesOut(i); if (u != null) limb(od, i, u.Value, u > 0 ? new List<Form> { body, head } : new List<Form> { body }, none); };
+            Action<int> arm = i => { double? u = comesOut(i); if (u != null) limb(od, i, u.Value, u > 0 ? new List<Shape> { body, head } : new List<Shape> { body }, none); };
             if (od.headOver) foreach (int i in od.limbs) if (i < 2 && od.raised[i] && !tucked) arm(i);
             if (things.Count > 0 && od.propsOver) {
                 props();
@@ -471,7 +471,7 @@ public sealed class BearRig : Sums {
                     // over the things, but still under the chin
                     var state = g.Save();
                     foreach (var f in od.muzzleOver ? new[] { head, muzzle } : new[] { head }) using (var a = new GraphicsPath()) using (var b = new GraphicsPath()) using (var pen = new Pen(Color.Black, (float)(lineW * 2)) { LineJoin = LineJoin.Round }) { a.AddPolygon(f.F); b.AddPolygon(f.F); b.Widen(pen); b.FillMode = FillMode.Winding; g.SetClip(a, CombineMode.Exclude); g.SetClip(b, CombineMode.Exclude); }
-                    limb(od, i, clothed ? 0.12 : 0, clothed ? (od.chestOver ? new List<Form> { chest } : none) : new List<Form> { body }, none); g.Restore(state);
+                    limb(od, i, clothed ? 0.12 : 0, clothed ? (od.chestOver ? new List<Shape> { chest } : none) : new List<Shape> { body }, none); g.Restore(state);
                 }
             }
         };
@@ -503,7 +503,7 @@ public sealed class BearRig : Sums {
     }
 
     /// How far a form gets to one side at some height, its line left out.
-    double rim(Form f, double y, double to) {
+    double rim(Shape f, double y, double to) {
         Func<double, double> at = h => {
             double best = -1e9;
             for (int i = 0; i < f.Pts.Length; i++) { V2 a = f.Pts[i], b = f.Pts[(i + 1) % f.Pts.Length]; if ((a.Y <= h) != (b.Y <= h)) best = Math.Max(best, (a.X + (b.X - a.X) * (h - a.Y) / (b.Y - a.Y)) * to); }
@@ -513,7 +513,7 @@ public sealed class BearRig : Sums {
     }
 
     /// Flat ovals fixed to the head: they only move when it does.
-    void eyes(double lid, V3 c, M3 m, V3 r, double pw, Form head, bool[] shows, double room, double K) {
+    void eyes(double lid, V3 c, M3 m, V3 r, double pw, Shape head, bool[] shows, double room, double K) {
         V3 f = m * new V3(0, 0, 1); double facing = f.Dot(view), side2 = f.X * f.X, toRight = f.X;
         V2 up = pt(c + m * new V3(0, 1, 0)) - pt(c); double ul = up.Len; up = ul > 0.2 ? up / ul : new V2(0, 1); V2 right = new V2(up.Y, -up.X);
         for (int k = 0; k < 2; k++) {

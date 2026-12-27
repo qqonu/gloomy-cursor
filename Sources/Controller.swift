@@ -65,7 +65,7 @@ final class BearController {
     private var yawRate = 0.0, speed = 0.0, quiet = 0.0
     private var restYaw: Double?
     private var nextPastime = 6.0, lastPastime: Clip?
-    private var gait = 0.0
+    private var gait = 0.0, heave = 0.55
     // hanging from the pointer by its hands
     private var scrollSum = 0.0, scrollAt = -9.0, hanging = false, hangFrom = V2(0, 0)
     private var up = 0.0, upVel = 0.0, sway = 0.0, beat = 0.0, dip = 0.0, dipVel = 0.0
@@ -330,7 +330,9 @@ final class BearController {
             rate = clamp(max(speed, 30) / c.stride, 0.6 / c.duration, (c == .walk ? 2.4 : 1.85) / c.duration)
             gait += rate * dt * (along < -0.4 * speed ? -1 : 1); time = gait - floor(gait)
         case .carry:
-            gait += clamp(speed / c.stride, 0.5, 2.6 / c.duration) * dt; time = gait - floor(gait)
+            // pulling something along is heavy work: slow steps, no two of them alike
+            let want = clamp(speed / 190, 0.55, 1.45) * (1 + 0.17 * sin(now * 2.3) + 0.10 * sin(now * 5.1 + 1))
+            heave += (want - heave) * (1 - exp(-dt / 0.18)); gait += heave * dt; time = gait - floor(gait)
         default:
             // straight to the spot, then no hurry to come back
             time += rate * dt * (clicking && time < Moves.hitAt ? 2.2 : 1) * (queue.isEmpty ? 1 : 1.6)

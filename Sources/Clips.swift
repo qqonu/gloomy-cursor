@@ -174,10 +174,10 @@ enum Moves {
     /// Pushes along what you drag with both front paws together, bottom up, walking with the hind legs.
     static func carry(_ t: Double, going: Double = 1) -> Pose {
         var p = Pose(); let g = going, c = step(t + 0.5, -17, 11, 6, 0.58), d = step(t, -17, 11, 6, 0.58), b = 1.2 * g * sn(t * 2)
-        p.body = V3(1.2 * g * sn(t + 0.2), 32 + b, -7); p.bodyPitch = 12 * DEG; p.bodyRoll = 3 * DEG * g * sn(t); p.bodyYaw = 3 * DEG * g * sn(t)
+        p.body = V3(2.2 * g * sn(t + 0.2), 32 + b, -7); p.bodyPitch = 12 * DEG; p.bodyRoll = 5 * DEG * g * sn(t); p.bodyYaw = 5 * DEG * g * sn(t)
         p.fl = V3(11, 9, 36 + 0.8 * g * sn(t * 2)); p.fr = V3(-11, 9, 36 + 0.8 * g * sn(t * 2 + 0.15))
         p.bl = V3(15, 9.5 + c.y * g, mix(-20, c.z, g)); p.br = V3(-15, 9.5 + d.y * g, mix(-20, d.z, g)); p.toeL = V3(1, 3, -10); p.toeR = V3(-1, 3, -10)
-        p.head = V3(1.5 * g * sn(t + 0.1), 57 + 1.2 * g * sn(t * 2 - 0.1), 24); p.headPitch = 13 * DEG; p.headRoll = 3 * DEG * g * sn(t + 0.1)
+        p.head = V3(2.2 * g * sn(t + 0.1), 57 + 1.2 * g * sn(t * 2 - 0.1), 24); p.headPitch = 13 * DEG; p.headRoll = 3 * DEG * g * sn(t + 0.1)
         p.earL = 0.2; p.earR = -0.2; p.tail = sn(t * 2); return p
     }
     static let push = 38.0

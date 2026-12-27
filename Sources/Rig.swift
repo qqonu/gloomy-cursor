@@ -277,7 +277,7 @@ final class BearRig {
     // MARK: what goes over what
 
     private struct Order: Equatable {
-        var chestOver = true, headOver = true, muzzleOver = true, tailOver = false, propsOver = true
+        var chestOver = true, bagOver = false, muzzleOver = true, tailOver = false, propsOver = true
         var limbOver = [true, true, true, true]      // over the trunk: left arm, right arm, left leg, right leg
         var raised = [false, false], reach = [false, false]      // an arm before the face, an arm before the things
         var earBehind = [false, false], eye = [true, true]
@@ -409,7 +409,8 @@ final class BearRig {
         let last = layers.last?.order
         func over(_ v: Double, _ slack: Double, _ was: Bool?) -> Bool { was == nil ? v > 0 : v > (was! ? -slack : slack) }
         var o = Order(), room = 0.0
-        o.headOver = true      // always the head over the body, from behind too: the other way round it looks hunchbacked
+        // the head is always over the body, or it looks hunchbacked; but from behind the nappy, nearer to us, is over the head
+        o.bagOver = clothed && over(depth(bc) - depth(hc) - 16 * smooth(-0.5, -0.1, facing) - 2, 4, last?.bagOver)
         o.chestOver = over(simd_dot(bM * V3(0, 0, 1), view) + 0.2, 0.06, last?.chestOver)
         o.muzzleOver = over(facing - 0.3, 0.04, last?.muzzleOver)
         o.tailOver = over(simd_dot(bM * simd_normalize(p.tailAt), view) + 0.1, 0.05, last?.tailOver)
@@ -510,27 +511,32 @@ final class BearRig {
         }
         func torso(_ o: Order) {
             whole(body.path, Ink.pink)
+            if !o.bagOver { clothes(o) }
+            var laid = [CGPath]()
+            for i in o.limbs where o.limbOver[i] && !(i < 2 && tucked) && !(o.bagOver && i > 1) { over(i, o, &laid) }
+        }
+        func over(_ i: Int, _ o: Order, _ laid: inout [CGPath]) {
+            if clothed, i > 1 { whole(limbs[i].forms[1].path, Ink.pink) } else { limb(i, from: clothed ? 0.12 : 0, clothed ? (o.chestOver ? [chest.path] : []) : [body.path], past: laid) }
+            laid.append(clothed && i > 1 ? limbs[i].forms[1].path : limbs[i].path)
+        }
+        func clothes(_ o: Order) {
             if let cloth {
-                let all = [cloth.path] + frill
-                if !o.chestOver { whole(chest.path, Ink.pink) }
+                let all = [cloth.path] + frill, front = o.chestOver && !o.bagOver
+                if !front, !o.bagOver { whole(chest.path, Ink.pink) }
                 for q in all { stroke(q, lineW * 2, Ink.line) }
                 for q in all { fill(q, Ink.cloth) }
-                if o.chestOver { whole(chest.path, Ink.pink) }
+                if front { whole(chest.path, Ink.pink) }
             }
             if tailUp(o) { whole(tail.path, Ink.pink) }
-            var laid = [CGPath]()
-            for i in o.limbs where o.limbOver[i] && !(i < 2 && tucked) {
-                if clothed, i > 1 { whole(limbs[i].forms[1].path, Ink.pink) } else { limb(i, from: clothed ? 0.12 : 0, clothed ? (o.chestOver ? [chest.path] : []) : [body.path], past: laid) }
-                laid.append(clothed && i > 1 ? limbs[i].forms[1].path : limbs[i].path)
-            }
         }
         func props() { faded(p.blocks) { for t in things { whole(t.form.path, t.color); t.extra() } } }
         func figure(_ o: Order) {
             if headOnly { face(o); return }
             if !things.isEmpty, !o.propsOver { props() }
-            if o.headOver { trunk(o); torso(o); face(o) } else { trunk(o); face(o); torso(o) }
+            trunk(o); torso(o); face(o)
+            if o.bagOver { clothes(o); var laid = [CGPath](); for i in o.limbs where i > 1 && o.limbOver[i] { over(i, o, &laid) } }
             func arm(_ i: Int) { if let u = out(i) { limb(i, from: u, [body.path] + (u > 0 ? [head.path] : [])) } }
-            if o.headOver { for i in o.limbs where i < 2 && o.raised[i] && !tucked { arm(i) } }
+            do { for i in o.limbs where i < 2 && o.raised[i] && !tucked { arm(i) } }
             if !things.isEmpty, o.propsOver { 
                 props()
                 for i in o.limbs where i < 2 && o.reach[i] {

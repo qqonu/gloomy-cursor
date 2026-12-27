@@ -142,7 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func applyMarker() {
-        bear.close = marker == .none
+        bear.close = marker == .none; bear.apart = marker == .dot
         SystemArrow.setHidden(visible && hideArrow && !away)
         overlays.forEach { $0.dot.backgroundColor = dotColor.ink }
     }

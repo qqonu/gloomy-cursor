@@ -90,6 +90,17 @@ final class BearController {
     /// How far ahead of the bear the pointer stays. With nothing drawn at the pointer it keeps closer, right by its paws.
     var close = false
     private var reach: Double { (close ? 42 : Moves.reach) * scale }
+    /// With a dot at the pointer it leaves room for it: whichever way it looks, the dot stays just outside its outline.
+    var apart = false
+    private var room = V2(0, 0), lunge = 0.0
+    private static let clear: [Double] = [13, 17, 19, 19, 18, 18, 22, 48, 64, 88, 110, 115, 108]      // every 15 degrees, from facing us to its back
+    private func makeRoom(_ dt: Double) {
+        let a = abs(wrapAngle(yaw)) / (15 * DEG), i = min(Int(a), 11), s = mix(Self.clear[i], Self.clear[i + 1], a - Double(i)) * scale + 4.5 - 8.2 * scale
+        room = mix2(room, V2(sin(yaw), -cos(yaw)) * (apart ? max(s, 0) : 0), 1 - exp(-dt / 0.06))
+        // a click is a quick pounce on it, unless that would put its head over it
+        let hit = clicking ? smooth(0.12, Moves.hitAt - 0.04, time) * (1 - smooth(0.6, 0.9, time)) * smooth(-0.15, 0.15, cos(yaw)) : 0
+        lunge += (0.7 * hit - lunge) * (1 - exp(-dt / 0.02))
+    }
     /// A paw rests this high, so what is under it on screen is a little nearer to us on the floor.
     private func under(_ h: Double) -> V2 { V2(0, h * scale / tan(elev)) }
     private var sniff = 0.0, hangTurn = 1.0
@@ -139,7 +150,7 @@ final class BearController {
 
     /// Where its feet are on screen and how far the picture is turned around them.
     var place: (at: V2, angle: Double) {
-        let floor = screenPoint(pos)
+        let floor = screenPoint(pos) - room * (1 - lunge)
         guard up > 0 else { return (floor, 0) }
         let a = sway * sin(beat) * up, h = Moves.holdY * cos(elev) * scale + dip * up * scale
         // the hands stay exactly on the pointer and everything else swings below
@@ -217,6 +228,7 @@ final class BearController {
         updateHang(dt)
         choose(dt)
         advance(dt)
+        makeRoom(dt)
     }
 
     /// Starts, stops and turns are felt a moment later in the body and the head.

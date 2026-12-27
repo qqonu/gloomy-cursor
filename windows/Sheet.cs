@@ -92,7 +92,7 @@ sealed class SheetForm : Form {
         y += 34 * k; write(g, Prefs.Say("Ropita", "Clothes"), new RectangleF(X - 3 * k, y, W, 22 * k), 16, ink, true, StringAlignment.Near); y += 24 * k;
         for (int i = 0; i < 2; i++) {
             bool n = i == 1; Pose p = Moves.Seated.Copy(); p[Pose.YAW] = 145 * Sums.DEG; bear(g, new BearRig { Wears = n }, p, X + half * (i + 0.5f), y + 50 * k, 0.44 * k, 0);
-            choice(g, n ? Prefs.Say("Con pañal", "Nappy") : Prefs.Say("Sin nada", "Nothing"), new RectangleF(X + half * i, y + 56 * k, half, 18 * k), Prefs.Nappy == n); add(new RectangleF(X + half * i, y, half, 82 * k), () => { Prefs.Nappy = n; BearRig.Nappy = n; Invalidate(); });
+            choice(g, n ? Prefs.Say("Con pañal", "Diaper") : Prefs.Say("Sin nada", "Nothing"), new RectangleF(X + half * i, y + 56 * k, half, 18 * k), Prefs.Nappy == n); add(new RectangleF(X + half * i, y, half, 82 * k), () => { Prefs.Nappy = n; BearRig.Nappy = n; Invalidate(); });
         }
         y += 90 * k; write(g, Prefs.Say("Tamaño", "Size"), new RectangleF(X - 3 * k, y, W, 22 * k), 16, ink, true, StringAlignment.Near); write(g, Math.Round(Prefs.Scale * 100) + " %", new RectangleF(X, y, W, 22 * k), 13, dim, false, StringAlignment.Far); y += 26 * k;
         slider = new RectangleF(X, y, W, 22 * k); float u = (float)((Prefs.Scale - 0.3) / 0.9), sx = X + 10 * k + u * (W - 20 * k), sy = y + 11 * k; pill(g, new RectangleF(X, sy - 2.5f * k, W, 5 * k), BearApp.Ink(0xE8E4E6)); pill(g, new RectangleF(X, sy - 2.5f * k, sx - X, 5 * k), rose); knob(g, sx, sy, 10);

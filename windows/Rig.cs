@@ -365,7 +365,7 @@ public sealed class BearRig : Sums {
         // What is over what. Each choice has to change clearly before it is taken back, so nothing flickers.
         Order last = layers.Count > 0 ? layers[layers.Count - 1].O : null, o = new Order(); double room = 0;
         Func<Func<Order, bool>, bool?> was = f => last == null ? (bool?)null : f(last);
-        o.headOver = HeadOnly || over(depth(hc) - depth(bc) + 16 * Smooth(-0.5, -0.1, facing) + 2, 4, was(x => x.headOver));
+        o.headOver = true;     // always the head over the body, from behind too: the other way round it looks hunchbacked
         o.chestOver = over((bM * new V3(0, 0, 1)).Dot(view) + 0.2, 0.06, was(x => x.chestOver));
         o.muzzleOver = over(facing - 0.3, 0.04, was(x => x.muzzleOver));
         double tailV = (bM * tailAt.Unit).Dot(view) + 0.1; o.tailOver = over(tailV, 0.05, was(x => x.tailOver));

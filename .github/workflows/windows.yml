@@ -10,7 +10,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build and test
         shell: pwsh
         run: |
@@ -28,7 +28,9 @@ jobs:
             Copy-Item 'windows\Bear Cursor.exe' out\Bear-Cursor.exe
           }
           Get-Content out\build.txt; if (Test-Path out\log.txt) { Get-Content out\log.txt }
+          exit $built
       - name: Publish what came out
+        if: always()
         shell: pwsh
         run: |
           cd out; git init -q -b test-output; git add -A

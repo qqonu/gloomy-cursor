@@ -76,6 +76,7 @@ public sealed class BearController : Sums {
     }
     /// Its right paw is the one that clicks.
     static Clip clipOf(Tap b) { return b == Tap.Left ? Clip.PawRight : b == Tap.Right ? Clip.PawLeft : Clip.PawBoth; }
+    double heave = 0.55;
     public bool Carrying { get { return dragging && !demoDrag; } }
     /// Scrolling either way: it hangs from the pointer until the scrolling stops.
     public void Scroll(double d) {
@@ -185,7 +186,11 @@ public sealed class BearController : Sums {
     void advance(double dt) {
         Clip c = Clip; double rate = 1 / Clips.Duration(c);
         if (c == Clip.Walk || c == Clip.Run) { rate = Clamp(Math.Max(speed, 30) / Clips.Stride(c), 0.6 * rate, (c == Clip.Walk ? 2.4 : 1.85) * rate); gait += rate * dt * (along < -0.4 * speed ? -1 : 1); time = gait - Math.Floor(gait); }
-        else if (c == Clip.Carry) { gait += Clamp(speed / Clips.Stride(c), 0.5, 2.6 * rate) * dt; time = gait - Math.Floor(gait); }
+        else if (c == Clip.Carry) {
+            // pulling something along is heavy work: slow steps, no two of them alike
+            double want = Clamp(speed / 190, 0.55, 1.45) * (1 + 0.17 * Math.Sin(now * 2.3) + 0.10 * Math.Sin(now * 5.1 + 1));
+            heave += (want - heave) * (1 - Math.Exp(-dt / 0.18)); gait += heave * dt; time = gait - Math.Floor(gait);
+        }
         else {
             // straight to the spot, then no hurry to come back
             time += rate * dt * (clicking && time < Moves.HitAt ? 2.2 : 1) * (queue.Count == 0 ? 1 : 1.6);

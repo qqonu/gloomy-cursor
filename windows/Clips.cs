@@ -138,10 +138,10 @@ public sealed class Moves : Sums {
     /// Pushes along what you drag with both front paws together, bottom up, walking with the hind legs.
     public static Pose Carry(double t, double g) {
         var p = new Pose(); V2 c = step(t + 0.5, -17, 11, 6, 0.58), d = step(t, -17, 11, 6, 0.58); double b = 1.2 * g * sn(t * 2);
-        p.Set(Pose.BODY, 1.2 * g * sn(t + 0.2), 32 + b, -7); p[Pose.BPITCH] = 12 * DEG; p[Pose.BROLL] = 3 * DEG * g * sn(t); p[Pose.BYAW] = 3 * DEG * g * sn(t);
+        p.Set(Pose.BODY, 2.2 * g * sn(t + 0.2), 32 + b, -7); p[Pose.BPITCH] = 12 * DEG; p[Pose.BROLL] = 5 * DEG * g * sn(t); p[Pose.BYAW] = 5 * DEG * g * sn(t);
         p.Set(Pose.FL, 11, 9, 36 + 0.8 * g * sn(t * 2)); p.Set(Pose.FR, -11, 9, 36 + 0.8 * g * sn(t * 2 + 0.15));
         p.Set(Pose.BL, 15, 9.5 + c.Y * g, Mix(-20, c.X, g)); p.Set(Pose.BR, -15, 9.5 + d.Y * g, Mix(-20, d.X, g)); p.Set(Pose.TOEL, 1, 3, -10); p.Set(Pose.TOER, -1, 3, -10);
-        p.Set(Pose.HEAD, 1.5 * g * sn(t + 0.1), 57 + 1.2 * g * sn(t * 2 - 0.1), 24); p[Pose.HPITCH] = 13 * DEG; p[Pose.HROLL] = 3 * DEG * g * sn(t + 0.1); p[Pose.EARL] = 0.2; p[Pose.EARR] = -0.2; p[Pose.TAIL] = sn(t * 2); return p;
+        p.Set(Pose.HEAD, 2.2 * g * sn(t + 0.1), 57 + 1.2 * g * sn(t * 2 - 0.1), 24); p[Pose.HPITCH] = 13 * DEG; p[Pose.HROLL] = 3 * DEG * g * sn(t + 0.1); p[Pose.EARL] = 0.2; p[Pose.EARR] = -0.2; p[Pose.TAIL] = sn(t * 2); return p;
     }
 
     /// Flat on its tummy, chin on the floor, arms and legs spread.

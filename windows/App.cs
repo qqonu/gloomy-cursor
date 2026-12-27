@@ -17,8 +17,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Bear Cursor")]
 [assembly: AssemblyProduct("Bear Cursor")]
 [assembly: AssemblyDescription("A little pink bear that follows your cursor")]
-[assembly: AssemblyVersion("1.23.0.0")]
-[assembly: AssemblyFileVersion("1.23.0.0")]
+[assembly: AssemblyVersion("1.24.0.0")]
+[assembly: AssemblyFileVersion("1.24.0.0")]
 
 static class Win {
     [StructLayout(LayoutKind.Sequential)] public struct PT { public int X, Y; }

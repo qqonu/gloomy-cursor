@@ -13,7 +13,7 @@ public static class Clips {
     public static bool Pastime(Clip c) { return c == Clip.Draw; }
     public static bool Paws(Clip c) { return c == Clip.PawLeft || c == Clip.PawRight || c == Clip.PawBoth; }
     /// Which way it has to face, if it matters.
-    public static double? Face(Clip c) { return c == Clip.Loading ? 40 * Sums.DEG : c == Clip.Tumble ? 52 * Sums.DEG : c == Clip.Draw ? 0 : (double?)null; }
+    public static double? Face(Clip c) { return c == Clip.Loading ? 40 * Sums.DEG : c == Clip.Tumble ? 52 * Sums.DEG : c == Clip.Draw ? -54 * Sums.DEG : (double?)null; }
     /// Floor distance covered by one cycle.
     public static double Stride(Clip c) { return c == Clip.Run ? 61 : 46; }
     public static Pose At(Clip c, double t) {
